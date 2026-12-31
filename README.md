@@ -95,7 +95,7 @@ issue-tracker/
 
 ## Setup and Installation
 
-**Prerequisites:** Node.js 18+ and npm. For the database, use either a local MongoDB 6+ install or Docker (`docker run -d -p 27017:27017 mongo:7`). Alternatively, use a MongoDB Atlas connection string.
+**Prerequisites:** Node.js 20.19+ and npm. For the database, use either a local MongoDB 6+ install or Docker (`docker run -d -p 27017:27017 mongo:7`). Alternatively, use a MongoDB Atlas connection string.
 
 ```bash
 # 1. Backend
