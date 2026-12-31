@@ -1,4 +1,4 @@
-# Campus Issue Tracker (MERN)
+# Campus Issue Tracker (MERN STACK)
 
 A small, production-structured issue and maintenance tracker for campuses or teams. Users report problems (electrical, plumbing, IT, furniture, cleaning), set a priority, move each issue through a status workflow, search and filter the list, and see summary counts on a dashboard.
 
