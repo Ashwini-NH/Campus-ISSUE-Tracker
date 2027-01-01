@@ -1,205 +1,328 @@
-# Campus Issue Tracker (MERN STACK)
+# Campus Issue Tracker
 
-A small, production-structured issue and maintenance tracker for campuses or teams. Users report problems (electrical, plumbing, IT, furniture, cleaning), set a priority, move each issue through a status workflow, search and filter the list, and see summary counts on a dashboard.
+A full-stack MERN application designed to help campuses and organisations report, manage, and track maintenance issues through a centralised platform.
 
-## Features and Functionality
+Campus Issue Tracker allows users to submit issues, monitor their progress, manage priorities, and view issue statistics through an interactive dashboard.
 
-- **Authentication**: register and log in with email and password. Passwords are hashed with bcrypt. Sessions use a JWT sent in the `Authorization: Bearer <token>` header.
-- **Demo workspace**: the "Try the demo workspace" button logs in a shared demo account and seeds sample issues, so reviewers can test without registering.
-- **Full CRUD**: create, list, view, update (details or status), and delete issues. Users can change only issues they reported; admins can change any issue.
-- **Status workflow**: `open → in_progress → resolved → closed`, with reopen paths. Invalid moves are rejected by the server (HTTP 422) and hidden in the UI.
-- **Search and filtering**: free-text search over title and description, plus filters for status, priority, and category. Search is debounced on the client.
-- **Pagination**: server-side, with page and limit parameters.
-- **Dashboard metrics**: total, unresolved, resolved, and critical counts, computed with MongoDB aggregation.
-- **Validation**: Zod schemas on every request body, query, and auth input. Field-level errors are returned to the UI.
-- **UI states**: loading, empty, and error states (with retry) on every data view.
+## Features
+
+### Authentication and User Management
+- User registration and login.
+- Secure password hashing using bcrypt.
+- JWT-based authentication.
+- Protected application routes.
+- Role-based permissions for users and administrators.
+
+### Issue Management
+- Create, view, update, and delete issues.
+- Report campus maintenance problems.
+- Manage issue categories and priorities.
+- Update issue details and status.
+- Users can manage their own reported issues; administrators can manage all issues.
+
+### Issue Tracking
+- Issue status workflow: Open → In Progress → Resolved → Closed.
+- Support for reopening issues through permitted transitions.
+- Search issues by title and description.
+- Filter by status, priority, and category.
+- Server-side pagination.
+
+### Dashboard
+- Total issues.
+- Unresolved issues.
+- Resolved issues.
+- Critical issues.
+- Interactive issue management interface.
+
+### Additional Features
+- Demo workspace with sample data.
+- Form validation using Zod.
+- Centralised error handling.
+- Loading, empty, and error states.
+- API security middleware.
 
 ## Technologies Used
 
-| Layer | Technology |
+| Technology | Purpose |
 |---|---|
-| Database | MongoDB with Mongoose ODM |
-| Backend | Node.js, Express 4 |
-| Auth | JSON Web Tokens (`jsonwebtoken`), bcrypt (`bcryptjs`) |
-| Validation | Zod |
-| Security | Helmet (secure headers), CORS allow-list, JSON body size limit |
-| Frontend | React 18, Vite, React Router |
-| Testing | Vitest, Supertest, mongodb-memory-server |
+| React.js | Frontend development |
+| Node.js | Backend runtime |
+| Express.js | REST API development |
+| MongoDB | Database |
+| Mongoose | Database modelling |
+| JWT | Authentication |
+| bcryptjs | Password hashing |
+| Zod | Input validation |
+| Vite | Frontend development and build |
+| Vitest | Backend testing |
+| Supertest | API testing |
+| Helmet | Security headers |
 
 ## Application Architecture
 
-### Folder layout
+The application follows a client-server architecture.
 
-```
-issue-tracker/
-├── README.md
-├── .gitignore
-├── server/
-│   ├── .env.example
-│   ├── package.json
+```text
+Campus-ISSUE-Tracker/
+│
+├── client/
 │   ├── src/
-│   │   ├── server.js            # Entry point: connects to MongoDB, starts HTTP server
-│   │   ├── app.js               # Express app: middleware and route mounting (no listen)
-│   │   ├── config/
-│   │   │   ├── env.js           # Reads and validates environment variables
-│   │   │   └── db.js            # MongoDB connection
-│   │   ├── models/
-│   │   │   ├── User.js          # User schema (password hash hidden by default)
-│   │   │   └── Issue.js         # Issue schema, enums, and status workflow table
-│   │   ├── validators/
-│   │   │   ├── authValidator.js # Zod schemas for register and login
-│   │   │   └── issueValidator.js# Zod schemas for create, update, and list query
-│   │   ├── middleware/
-│   │   │   ├── auth.js          # requireAuth: verifies the JWT and loads req.user
-│   │   │   ├── validate.js      # Runs a Zod schema on body, query, or params
-│   │   │   └── errorHandler.js  # notFound + centralized JSON error responses
-│   │   ├── controllers/
-│   │   │   ├── authController.js
-│   │   │   └── issueController.js
-│   │   ├── routes/
-│   │   │   ├── authRoutes.js
-│   │   │   └── issueRoutes.js
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
 │   │   └── utils/
-│   │       ├── AppError.js      # Error class carrying an HTTP status
-│   │       ├── asyncHandler.js  # Forwards async errors to the error handler
-│   │       └── demoSeed.js      # Sample data for the demo workspace
-│   └── tests/
-│       └── issues.test.js       # API tests against an in-memory MongoDB
-└── client/
-    ├── .env.example
-    ├── package.json
-    ├── vite.config.js           # Dev server and /api proxy
-    ├── index.html
-    └── src/
-        ├── main.jsx             # React root: router + auth provider
-        ├── App.jsx              # Route table and auth guard
-        ├── index.css
-        ├── api/client.js        # fetch wrapper and typed API helpers
-        ├── context/AuthContext.jsx  # Session state (token, user, login, logout)
-        ├── components/          # Navbar, StatsBar, IssueFilters, IssueTable,
-        │                        # IssueForm, StatusBadge, StateMessage
-        ├── pages/               # AuthPage (login/register), DashboardPage
-        └── utils/               # constants (labels, workflow), validation
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── utils/
+│   │   └── validators/
+│   ├── tests/
+│   └── package.json
+│
+├── docs/
+│   └── screenshots/
+│
+├── .gitignore
+└── README.md
 ```
 
-### Data flow
+### How the Application Works
 
-1. The user acts in a React component (for example, submits the issue form).
-2. The component calls a helper in `api/client.js`, which sends JSON with the bearer token to `/api/...`. In development, the Vite proxy forwards `/api` to Express.
-3. Express runs `helmet`, CORS, and the JSON parser, then the route.
-4. `requireAuth` verifies the token and loads the user.
-5. `validate(schema)` checks and normalizes the input. Invalid input stops here with HTTP 400 and field details.
-6. The controller applies business rules (ownership, status workflow) and calls Mongoose.
-7. The response is JSON. Any thrown error goes to `errorHandler`, which returns `{ success: false, error: { message, details } }`.
-8. The component updates state, and the UI shows the loading, empty, or error state accordingly.
+1. Users interact with the React frontend.
+2. The frontend sends API requests to the Express backend.
+3. JWT middleware verifies authenticated requests.
+4. Zod validates incoming request data.
+5. Controllers process business logic.
+6. Mongoose communicates with MongoDB.
+7. The backend returns JSON responses to the frontend.
+8. React updates the interface based on the API response.
 
-## Setup and Installation
+## Installation and Setup
 
-**Prerequisites:** Node.js 20.19+ and npm. For the database, use either a local MongoDB 6+ install or Docker (`docker run -d -p 27017:27017 mongo:7`). Alternatively, use a MongoDB Atlas connection string.
+### Prerequisites
+
+- Node.js 18.12.0 or later.
+- npm.
+- MongoDB installed locally or a MongoDB Atlas account.
+- Visual Studio Code.
+
+### 1. Clone the Repository
 
 ```bash
-# 1. Backend
-cd issue-tracker/server
-cp .env.example .env          # then edit JWT_SECRET to a long random value
-npm install
+git clone https://github.com/Ashwini-NH/Campus-ISSUE-Tracker.git
+cd Campus-ISSUE-Tracker
+```
 
-# 2. Frontend
-cd ../client
-cp .env.example .env
+### 2. Backend Setup
+
+Navigate to the server directory:
+
+```bash
+cd server
 npm install
 ```
+
+Create a `.env` file in the server directory using `.env.example` as a reference.
+
+Configure the following environment variables:
+
+```env
+PORT=5000
+MONGODB_URI=mongodb://127.0.0.1:27017/issue_tracker
+JWT_SECRET=replace-with-a-long-random-string
+JWT_EXPIRES_IN=1d
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Use your own secure JWT secret and database connection string.
+
+Never commit your actual `.env` file to GitHub.
+
+### 3. Frontend Setup
+
+Open another terminal from the project root:
+
+```bash
+cd client
+npm install
+```
+
+Create a `.env` file in the client directory using `.env.example` as a reference.
+
+Configure the frontend API URL:
+
+```env
+VITE_API_BASE_URL=/api
+```
+
+The Vite development proxy forwards API requests to the backend at `http://127.0.0.1:5000`.
 
 ## Running the Application
 
-Open two terminals.
+### Start the Backend
+
+From the server directory:
 
 ```bash
-# Terminal 1: API on http://localhost:5000
-cd server
-npm run dev          # or: npm start
-```
-
-```bash
-# Terminal 2: UI on http://localhost:5173
-cd client
 npm run dev
 ```
 
-Open http://localhost:5173. Either register an account, or click **Try the demo workspace**.
+Backend URL:
 
-**Run the automated tests** (from `server/`):
+`http://localhost:5000`
+
+### Start the Frontend
+
+From the client directory, open another terminal:
 
 ```bash
+npm run dev
+```
+
+Frontend URL:
+
+`http://localhost:5173`
+
+Open the frontend URL in your browser.
+
+You can register a new account or use the demo workspace.
+
+## API Documentation
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | User login |
+| POST | `/api/auth/demo` | Access demo workspace |
+| GET | `/api/auth/me` | Get current user |
+| GET | `/api/issues` | Retrieve issues |
+| GET | `/api/issues/stats` | Get dashboard statistics |
+| POST | `/api/issues` | Create an issue |
+| GET | `/api/issues/:id` | Get issue details |
+| PATCH | `/api/issues/:id` | Update an issue |
+| DELETE | `/api/issues/:id` | Delete an issue |
+| GET | `/api/health` | Check API health |
+
+Protected endpoints require a valid JWT bearer token.
+
+## Screenshots
+
+### Login Page
+
+![Login](docs/screenshots/01-login.png)
+
+### Registration Page
+
+![Register](docs/screenshots/02-register.png)
+
+### Dashboard
+
+![Dashboard](docs/screenshots/03-dashboard.png)
+
+### Create Issue
+
+![Create Issue](docs/screenshots/04-create-issue.png)
+
+### Issue Management
+
+![Issue Management](docs/screenshots/05-issue-management.png)
+
+## Testing
+
+Backend tests are implemented using Vitest and Supertest.
+
+### Run Backend Tests
+
+```bash
+cd server
 npm test
 ```
 
-The first run downloads a MongoDB binary for `mongodb-memory-server`, so it may take a minute. Later runs are fast and do not need a running MongoDB.
+**Result:** Passed.
 
-**Production build of the client:** `npm run build` in `client/` creates `client/dist/`. Set `VITE_API_BASE_URL` to the deployed API URL before building, and set `CLIENT_ORIGIN` on the server to the deployed UI origin.
+### Run Frontend Production Build
 
-### API reference
+```bash
+cd client
+npm run build
+```
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| POST | `/api/auth/register` | No | Create an account, returns token and user |
-| POST | `/api/auth/login` | No | Log in, returns token and user |
-| POST | `/api/auth/demo` | No | Log in to the demo workspace (seeds data on first use) |
-| GET | `/api/auth/me` | Yes | Current user |
-| GET | `/api/issues` | Yes | List with `status`, `priority`, `category`, `q`, `page`, `limit` |
-| GET | `/api/issues/stats` | Yes | Summary counts |
-| POST | `/api/issues` | Yes | Create an issue |
-| GET | `/api/issues/:id` | Yes | Get one issue |
-| PATCH | `/api/issues/:id` | Yes (owner or admin) | Update fields or status |
-| DELETE | `/api/issues/:id` | Yes (owner or admin) | Delete an issue |
-| GET | `/api/health` | No | Liveness check |
+**Result:** Passed.
 
-## Screenshots and Demo
+## AI Development Experience – Code0
 
-- **Screenshot placeholders** (replace with real images before submission):
-  - `docs/screenshots/01-login.png`: login screen
-  - `docs/screenshots/02-dashboard.png`: dashboard with stats, filters, and table
-  - `docs/screenshots/03-workflow.png`: status dropdown showing allowed transitions
-  - `docs/screenshots/04-validation.png`: form with field-level errors
-- **Demo recording placeholder:** `[Add link to 60–90 second screen recording here]`. Suggested flow: demo login → create an issue → filter by priority → move it through the workflow → show the rejected invalid transition → delete it.
+The following activities are planned to review and improve the Campus Issue Tracker using the Code0 VS Code extension. Each activity should be completed and independently verified before submission.
 
-## AI Development Experience (Code0)
+### Activity 1: Backend Input Validation Review
 
-Complete one entry per activity. Keep each entry short and specific.
+- **Task:** Review backend input validation for authentication and issue management.
+- **How Code0 Helps:** Identify missing validation rules, incorrect inputs, and edge cases.
+- **Independent Verification:** Run backend API tests and verify validation responses.
+- **Expected Outcome:** Improved input validation and data integrity.
 
-### Activity 1: [Activity name, e.g. "Designing the status workflow"]
-- **Activity:** [What you asked the AI to do]
-- **How Code0 Helped:** [What it produced or suggested]
-- **Independent Verification:** [How you checked it: tests run, manual steps, docs read]
-- **Final Outcome:** [What you kept, changed, or rejected, and why]
+### Activity 2: API Error Handling Improvement
 
-### Activity 2: [Activity name, e.g. "Writing the API tests"]
-- **Activity:** [ ]
-- **How Code0 Helped:** [ ]
-- **Independent Verification:** [ ]
-- **Final Outcome:** [ ]
+- **Task:** Review backend API error handling.
+- **How Code0 Helps:** Identify inconsistencies and suggest improvements to error responses.
+- **Independent Verification:** Test invalid requests and check API responses.
+- **Expected Outcome:** More consistent and understandable API error handling.
 
-### Activity 3: [Activity name, e.g. "Zod validation schemas"]
-- **Activity:** [ ]
-- **How Code0 Helped:** [ ]
-- **Independent Verification:** [ ]
-- **Final Outcome:** [ ]
+### Activity 3: Frontend Form Validation Review
 
-### Activity 4: [Activity name, e.g. "Auth context and protected routes"]
-- **Activity:** [ ]
-- **How Code0 Helped:** [ ]
-- **Independent Verification:** [ ]
-- **Final Outcome:** [ ]
+- **Task:** Review registration, login, and issue creation forms.
+- **How Code0 Helps:** Identify missing validation and improve user feedback.
+- **Independent Verification:** Test forms using valid and invalid inputs.
+- **Expected Outcome:** Better form usability and validation feedback.
+
+## Demo Video
+
+**Application demonstration:** [Add your demo video link here]
+
+The demonstration should cover:
+
+1. User registration and login.
+2. Dashboard overview.
+3. Issue creation.
+4. Searching and filtering issues.
+5. Updating issue status.
+6. Issue deletion.
 
 ## Known Limitations
 
-- **No rate limiting on auth endpoints.** Brute-force attacks on login are not throttled. Add `express-rate-limit` before production use.
-- **JWT stored in `localStorage`.** This is simple but exposed to XSS. An httpOnly cookie is safer for production.
-- **No email verification or password reset.**
-- **Roles are minimal.** Only `user` and `admin` exist, and there is no UI to assign roles. Admins must be set in the database.
-- **Shared demo account.** Anyone who clicks the demo button sees and can edit the same demo data.
-- **Search uses regex, not a text index.** This is fine for small datasets but does not scale. Switch to a `$text` index or Atlas Search for larger collections.
-- **No real-time updates.** Other users' changes appear only after a refresh or a new action.
-- **No attachments, comments, or assignees.** These are natural next features.
-- **Login does not add a constant-time dummy comparison** for unknown emails, so response timing can reveal whether an email is registered.
-- **Tests cover the core API only.** The React UI has no automated tests yet.
-"# Campus-ISSUE-Tracker" 
+- Authentication endpoints do not currently have rate limiting.
+- JWT tokens are stored in localStorage.
+- Email verification and password reset are not implemented.
+- The shared demo workspace uses common demo data.
+- Search currently uses regular expressions.
+- Real-time updates are not implemented.
+- Attachments, comments, and issue assignments are not currently supported.
+- Automated frontend tests are not currently included.
+
+## Future Improvements
+
+- Add email verification and password recovery.
+- Implement real-time issue notifications.
+- Add file attachments and comments.
+- Introduce advanced role and permission management.
+- Add frontend automated testing.
+- Improve search performance for larger datasets.
+
+## Author
+
+**Ashwini Ningappa Hittalamani**
+
+GitHub: [Ashwini-NH](https://github.com/Ashwini-NH)
+
+Project Repository: [Campus Issue Tracker](https://github.com/Ashwini-NH/Campus-ISSUE-Tracker)
+
+---
+
+*Developed as a full-stack MERN stack project.*
