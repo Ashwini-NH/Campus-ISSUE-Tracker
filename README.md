@@ -282,19 +282,6 @@ The following activities are planned to review and improve the Campus Issue Trac
 - **Independent Verification:** Test forms using valid and invalid inputs.
 - **Expected Outcome:** Better form usability and validation feedback.
 
-## Demo Video
-
-**Application demonstration:** [Add your demo video link here]
-
-The demonstration should cover:
-
-1. User registration and login.
-2. Dashboard overview.
-3. Issue creation.
-4. Searching and filtering issues.
-5. Updating issue status.
-6. Issue deletion.
-
 ## Known Limitations
 
 - Authentication endpoints do not currently have rate limiting.
